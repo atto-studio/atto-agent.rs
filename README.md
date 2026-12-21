@@ -2,7 +2,7 @@
 
 Concurrent agent runtime for [Atto Studio](https://github.com/atto-studio).
 
-> Status: local hardened scaffold of the concurrent agent runtime, with supervision, epoch fencing and crash recovery tests. Nothing is published; remote CI and non-host platforms are NOT_EXECUTED.
+> Status: local hardened scaffold of the concurrent agent runtime, with supervision, epoch fencing and crash recovery tests. Nothing is published; Linux CI passed on GitHub Actions; Windows and other non-host platforms are NOT_EXECUTED.
 
 ## Implementation status
 
@@ -36,13 +36,13 @@ cargo test --all-targets --all-features
 | Formatting: `cargo fmt --all -- --check` | VERIFIED (pass) |
 | Lints: `cargo clippy --all-targets --all-features -- -D warnings` | VERIFIED (pass) |
 | Tests: `cargo test --all-targets --all-features` | VERIFIED (14 passed, 0 failed) |
-| GitHub Actions CI on remote runners | NOT_EXECUTED (workflow added; no remote run observed at verification time) |
-| Linux and Windows builds/tests | NOT_EXECUTED (not run) |
+| GitHub Actions CI on `ubuntu-latest` | VERIFIED (run 50700505860 passed for revision `59fe1568bc6171b29e2cf389d3898dd606a5a5db`) |
+| Windows builds/tests | NOT_EXECUTED (no Windows runner configured) |
 
 ## Known limitations and non-claims
 
 - Agents are modeled as in-process supervised tasks; OS process/container isolation and live provider inference are not implemented here.
-- Only the host platform was exercised; cross-platform and remote CI are NOT_EXECUTED.
+- The host platform and Linux CI were exercised; Windows and other non-host platforms are NOT_EXECUTED.
 
 
 ## Scope and ownership

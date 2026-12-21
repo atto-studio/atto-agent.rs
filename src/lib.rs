@@ -22,6 +22,45 @@ pub const MAX_CAPABILITIES: usize = 64;
 /// Maximum agents per supervisor.
 pub const MAX_AGENTS: usize = 1024;
 
+/// Remote-client attachment state for a session.
+///
+/// `Session` tracks attached views independently of irreversible cancellation.
+/// It runs no background tasks; the full supervision runtime is [`Supervisor`].
+#[derive(Debug, Default, Clone)]
+pub struct Session {
+    cancelled: bool,
+    views: usize,
+}
+
+impl Session {
+    /// Attach a view to the session.
+    pub fn attach(&mut self) {
+        self.views = self.views.saturating_add(1);
+    }
+
+    /// Detach a view without cancelling the session.
+    pub fn detach(&mut self) {
+        self.views = self.views.saturating_sub(1);
+    }
+
+    /// Mark the session cancelled. Cancellation is irreversible.
+    pub fn cancel(&mut self) {
+        self.cancelled = true;
+    }
+
+    /// Whether the session has not been cancelled.
+    #[must_use]
+    pub fn active(&self) -> bool {
+        !self.cancelled
+    }
+
+    /// Number of attached views.
+    #[must_use]
+    pub fn views(&self) -> usize {
+        self.views
+    }
+}
+
 /// Cooperative cancellation token.
 #[derive(Debug, Clone, Default)]
 pub struct CancelToken {

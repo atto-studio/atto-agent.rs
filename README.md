@@ -7,6 +7,7 @@ Concurrent agent runtime for [Atto Studio](https://github.com/atto-studio).
 ## Implementation status
 
 - Agent lifecycle and supervision with bounded mailboxes (`MAX_MAILBOX_CAPACITY`), restart-storm limits and quarantine.
+- Compatibility `Session` contract from the earlier prototype: tracks attached views independently of irreversible cancellation and runs no background tasks.
 - Delegation enforces capability subset narrowing; unapproved capabilities are rejected.
 - Monotonic epochs fence stale workers after restart or recovery.
 - Append-only JSONL lifecycle journal with recovery that tolerates a truncated trailing record and rejects stale epochs.

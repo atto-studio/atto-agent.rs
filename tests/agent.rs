@@ -352,3 +352,15 @@ fn journal_is_append_only_and_monotonic() {
         .any(|record| matches!(record, atto_agent::JournalRecord::Completed { .. })));
     let _ = AgentError::UnknownAgent;
 }
+
+#[test]
+fn detaching_a_session_view_does_not_cancel_it() {
+    let mut session = atto_agent::Session::default();
+    session.attach();
+    session.detach();
+    assert!(session.active());
+    assert_eq!(session.views(), 0);
+    session.cancel();
+    session.attach();
+    assert!(!session.active());
+}

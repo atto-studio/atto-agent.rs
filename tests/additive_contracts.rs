@@ -31,7 +31,10 @@ fn code(err: AgentError) -> &'static str {
 #[test]
 fn agent_id_boundaries_are_exact() {
     assert!(AgentId::new("a".repeat(64)).is_ok());
-    assert_eq!(code(AgentId::new("a".repeat(65)).expect_err("65")), "invalid_spec");
+    assert_eq!(
+        code(AgentId::new("a".repeat(65)).expect_err("65")),
+        "invalid_spec"
+    );
     assert!(AgentId::new("").is_err());
     assert!(AgentId::new("has space").is_err());
     assert!(AgentId::new("slash/name").is_err());
@@ -40,7 +43,9 @@ fn agent_id_boundaries_are_exact() {
     assert_eq!(id("agent-1").to_string(), "agent-1");
     assert_eq!(String::from(id("agent-1")), "agent-1");
     assert_eq!(
-        AgentId::try_from("agent-1".to_owned()).expect("try_from").as_str(),
+        AgentId::try_from("agent-1".to_owned())
+            .expect("try_from")
+            .as_str(),
         "agent-1"
     );
     assert!(AgentId::try_from(String::new()).is_err());
@@ -49,30 +54,51 @@ fn agent_id_boundaries_are_exact() {
 #[test]
 fn capability_validation_rejects_traversal_and_bad_hosts() {
     for bad in [
-        Capability::FsRead { root: String::new() },
-        Capability::FsRead { root: "../escape".into() },
-        Capability::FsWrite { root: "/absolute".into() },
-        Capability::Exec { program: "a/../b".into() },
-        Capability::Net { host: String::new() },
-        Capability::Net { host: "bad host".into() },
-        Capability::Net { host: "a".repeat(254) },
+        Capability::FsRead {
+            root: String::new(),
+        },
+        Capability::FsRead {
+            root: "../escape".into(),
+        },
+        Capability::FsWrite {
+            root: "/absolute".into(),
+        },
+        Capability::Exec {
+            program: "a/../b".into(),
+        },
+        Capability::Net {
+            host: String::new(),
+        },
+        Capability::Net {
+            host: "bad host".into(),
+        },
+        Capability::Net {
+            host: "a".repeat(254),
+        },
     ] {
         assert_eq!(
             code(CapabilitySet::new(vec![bad]).expect_err("bad capability")),
             "invalid_spec"
         );
     }
-    assert!(CapabilitySet::new(vec![Capability::Net { host: "a".repeat(253) }]).is_ok());
+    assert!(CapabilitySet::new(vec![Capability::Net {
+        host: "a".repeat(253)
+    }])
+    .is_ok());
     assert!(CapabilitySet::new(vec![Capability::FsRead { root: "src".into() }]).is_ok());
     // Duplicates and the capability cap are rejected.
     let dup = Capability::FsRead { root: "src".into() };
     assert!(CapabilitySet::new(vec![dup.clone(), dup]).is_err());
     let many: Vec<Capability> = (0..=MAX_CAPABILITIES)
-        .map(|i| Capability::FsRead { root: format!("r{i}") })
+        .map(|i| Capability::FsRead {
+            root: format!("r{i}"),
+        })
         .collect();
     assert!(CapabilitySet::new(many).is_err());
     let at_cap: Vec<Capability> = (0..MAX_CAPABILITIES)
-        .map(|i| Capability::FsRead { root: format!("r{i}") })
+        .map(|i| Capability::FsRead {
+            root: format!("r{i}"),
+        })
         .collect();
     assert!(CapabilitySet::new(at_cap).is_ok());
 }
@@ -87,15 +113,31 @@ fn spec_validation_boundaries() {
     bad.mailbox_capacity = MAX_MAILBOX_CAPACITY;
     bad.validate().expect("max capacity");
     for restart in [
-        RestartPolicy::OnFailure { max_restarts: 0, window_ms: 1 },
-        RestartPolicy::OnFailure { max_restarts: 65, window_ms: 1 },
-        RestartPolicy::OnFailure { max_restarts: 1, window_ms: 0 },
+        RestartPolicy::OnFailure {
+            max_restarts: 0,
+            window_ms: 1,
+        },
+        RestartPolicy::OnFailure {
+            max_restarts: 65,
+            window_ms: 1,
+        },
+        RestartPolicy::OnFailure {
+            max_restarts: 1,
+            window_ms: 0,
+        },
     ] {
         let mut s = spec("a", vec![], restart);
         s.mailbox_capacity = 1;
         assert!(s.validate().is_err(), "{restart:?}");
     }
-    let mut ok = spec("a", vec![], RestartPolicy::OnFailure { max_restarts: 64, window_ms: 1 });
+    let mut ok = spec(
+        "a",
+        vec![],
+        RestartPolicy::OnFailure {
+            max_restarts: 64,
+            window_ms: 1,
+        },
+    );
     ok.mailbox_capacity = 1;
     ok.validate().expect("max restarts");
 }
@@ -149,16 +191,41 @@ fn session_views_and_cancel_token_are_independent() {
 fn supervisor_rejects_unknown_agents_and_duplicate_spawns() {
     let mut supervisor = Supervisor::new();
     let ghost = id("ghost");
-    assert_eq!(code(supervisor.state(&ghost).expect_err("unknown")), "unknown_agent");
-    assert_eq!(code(supervisor.epoch(&ghost).expect_err("unknown")), "unknown_agent");
-    assert_eq!(code(supervisor.cancel(&ghost).expect_err("unknown")), "unknown_agent");
-    assert_eq!(code(supervisor.send(&ghost, "hi").expect_err("unknown")), "unknown_agent");
-    assert_eq!(code(supervisor.recv(&ghost).expect_err("unknown")), "unknown_agent");
+    assert_eq!(
+        code(supervisor.state(&ghost).expect_err("unknown")),
+        "unknown_agent"
+    );
+    assert_eq!(
+        code(supervisor.epoch(&ghost).expect_err("unknown")),
+        "unknown_agent"
+    );
+    assert_eq!(
+        code(supervisor.cancel(&ghost).expect_err("unknown")),
+        "unknown_agent"
+    );
+    assert_eq!(
+        code(supervisor.send(&ghost, "hi").expect_err("unknown")),
+        "unknown_agent"
+    );
+    assert_eq!(
+        code(supervisor.recv(&ghost).expect_err("unknown")),
+        "unknown_agent"
+    );
 
-    let spawned = supervisor.spawn(spec("a", vec![], RestartPolicy::Never)).expect("spawn");
-    assert_eq!(supervisor.state(&spawned).expect("state"), AgentState::Running);
+    let spawned = supervisor
+        .spawn(spec("a", vec![], RestartPolicy::Never))
+        .expect("spawn");
+    assert_eq!(
+        supervisor.state(&spawned).expect("state"),
+        AgentState::Running
+    );
     assert_eq!(supervisor.epoch(&spawned).expect("epoch"), Epoch(1));
-    assert!(supervisor.spawn(spec("a", vec![], RestartPolicy::Never)).is_err());
+    assert!(supervisor
+        .spawn(spec("a", vec![], RestartPolicy::Never))
+        .is_err());
     supervisor.cancel(&spawned).expect("cancel");
-    assert_eq!(supervisor.state(&spawned).expect("state"), AgentState::Stopped);
+    assert_eq!(
+        supervisor.state(&spawned).expect("state"),
+        AgentState::Stopped
+    );
 }
